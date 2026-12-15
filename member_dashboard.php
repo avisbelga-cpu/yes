@@ -1,0 +1,12 @@
+<?php
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/auth.php';
+requireMember();
+$q = getPDO()->prepare('SELECT full_name, position, contact_numbers, email, term, created_at FROM member_accounts WHERE id = ? LIMIT 1');
+$q->execute([(int) $_SESSION['member_id']]);
+$member = $q->fetch();
+if (!$member) { unset($_SESSION['member_id'], $_SESSION['member_name'], $_SESSION['member_email']); header('Location: member_login.php'); exit; }
+?>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Member Dashboard | SK Carolina</title><link rel="stylesheet" href="assets/css/style.css"></head><body>
+<header class="topbar"><a class="brand" href="member_dashboard.php"><span class="brand-mark">SK</span><span class="brand-copy"><strong>SK CAROLINA</strong><small>MEMBER PORTAL</small></span></a><div class="topbar-right"><span class="profile-avatar">M</span><span class="profile-copy"><strong><?= htmlspecialchars($member['full_name'], ENT_QUOTES, 'UTF-8') ?></strong><small>Member</small></span><a class="member-logout" href="member_logout.php">Sign Out</a></div></header>
+<main class="member-dashboard"><div class="member-welcome"><p class="auth-kicker">MEMBER PORTAL</p><h1>Welcome, <?= htmlspecialchars($member['full_name'], ENT_QUOTES, 'UTF-8') ?>!</h1><p>You are signed in to your SK Carolina member account.</p></div><section class="panel member-profile-panel"><div class="panel-heading"><div><h2>My Member Information</h2><p class="panel-description">Your registered account details.</p></div></div><div class="member-profile-grid"><div><small>Full Name</small><strong><?= htmlspecialchars($member['full_name'], ENT_QUOTES, 'UTF-8') ?></strong></div><div><small>Position</small><strong><?= htmlspecialchars($member['position'], ENT_QUOTES, 'UTF-8') ?></strong></div><div><small>Email Address</small><strong><?= htmlspecialchars($member['email'], ENT_QUOTES, 'UTF-8') ?></strong></div><div><small>Contact Number(s)</small><strong><?= htmlspecialchars($member['contact_numbers'] ?: 'Not provided', ENT_QUOTES, 'UTF-8') ?></strong></div><div><small>Term</small><strong><?= htmlspecialchars($member['term'] ?: 'Not specified', ENT_QUOTES, 'UTF-8') ?></strong></div><div><small>Registered</small><strong><?= htmlspecialchars(date('M d, Y', strtotime($member['created_at'])), ENT_QUOTES, 'UTF-8') ?></strong></div></div></section></main></body></html>
